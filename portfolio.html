@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jose Aranda Paricio — Developer</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:           #f5f7fa;
+    --surface:      #ffffff;
+    --glass:        rgba(255,255,255,0.72);
+    --glass-border: rgba(180,195,220,0.45);
+    --glass-hover:  rgba(255,255,255,0.90);
+    --accent:       #2563eb;
+    --accent2:      #7c3aed;
+    --accent3:      #059669;
+    --text:         #0f172a;
+    --text2:        #334155;
+    --muted:        #64748b;
+    --muted2:       #94a3b8;
+    --shadow:       0 4px 24px rgba(37,99,235,0.07), 0 1px 4px rgba(0,0,0,0.05);
+    --shadow-lg:    0 12px 40px rgba(37,99,235,0.11), 0 2px 8px rgba(0,0,0,0.07);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  .bg-canvas {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 70% 50% at 10% 0%,   rgba(37,99,235,0.06)  0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 90% 90%,  rgba(124,58,237,0.05) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 50% 50%,  rgba(5,150,105,0.03)  0%, transparent 70%);
+  }
+
+  .grid-lines {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(37,99,235,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(37,99,235,0.04) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+
+  .progress-bar {
+    position: fixed; top: 0; left: 0; height: 3px; z-index: 200;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    width: 0%; transition: width 0.1s; border-radius: 0 2px 2px 0;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 18px 52px;
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(245,247,250,0.85);
+    backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+    border-bottom: 1px solid var(--glass-border);
+    box-shadow: 0 1px 0 rgba(0,0,0,0.04);
+  }
+
+  .nav-logo {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1rem; font-weight: 500; color: var(--text);
+  }
+  .nav-logo span { color: var(--accent); }
+
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none;
+    font-size: 0.84rem; font-weight: 600; letter-spacing: 0.03em;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* SECTIONS */
+  section {
+    position: relative; z-index: 1;
+    max-width: 1080px; margin: 0 auto; padding: 120px 48px;
+  }
+
+  /* GLASS CARD */
+  .glass-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.3s, transform 0.3s, background 0.3s;
+  }
+  .glass-card:hover {
+    box-shadow: var(--shadow-lg);
+    background: var(--glass-hover);
+    transform: translateY(-3px);
+  }
+
+  /* SECTION HEADER */
+  .section-header { margin-bottom: 52px; }
+  .section-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.73rem; color: var(--accent);
+    letter-spacing: 0.18em; text-transform: uppercase;
+    margin-bottom: 10px; display: block;
+  }
+  .section-title {
+    font-size: clamp(1.9rem, 4vw, 2.8rem);
+    font-weight: 800; letter-spacing: -0.03em;
+    color: var(--text); line-height: 1.1;
+  }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding-top: 120px;
+  }
+
+  .hero-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem; color: var(--accent);
+    letter-spacing: 0.18em; text-transform: uppercase;
+    margin-bottom: 22px;
+    display: inline-flex; align-items: center; gap: 10px;
+    opacity: 0; animation: fadeUp 0.6s 0.1s forwards;
+  }
+  .hero-label::before {
+    content: ''; display: inline-block; width: 30px; height: 2px;
+    background: var(--accent); border-radius: 2px;
+  }
+
+  .hero-name {
+    font-size: clamp(3.2rem, 8vw, 6.5rem);
+    font-weight: 800; line-height: 1.0; letter-spacing: -0.04em;
+    color: var(--text);
+    opacity: 0; animation: fadeUp 0.7s 0.25s forwards;
+  }
+  .hero-name .accent-word {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-tagline {
+    margin-top: 24px; font-size: 1.08rem; color: var(--text2);
+    font-weight: 400; max-width: 500px; line-height: 1.78;
+    opacity: 0; animation: fadeUp 0.7s 0.4s forwards;
+  }
+
+  .hero-ctas {
+    margin-top: 44px; display: flex; gap: 14px; flex-wrap: wrap;
+    opacity: 0; animation: fadeUp 0.7s 0.55s forwards;
+  }
+
+  .btn-primary {
+    padding: 13px 30px; border-radius: 10px;
+    background: var(--accent); color: #fff;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700; font-size: 0.88rem; border: none;
+    cursor: pointer; text-decoration: none;
+    box-shadow: 0 4px 16px rgba(37,99,235,0.28);
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    display: inline-block;
+  }
+  .btn-primary:hover {
+    background: #1d4ed8; transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(37,99,235,0.35);
+  }
+
+  .btn-ghost {
+    padding: 13px 30px; border-radius: 10px;
+    background: var(--surface); border: 1.5px solid var(--glass-border);
+    color: var(--text2); font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700; font-size: 0.88rem;
+    cursor: pointer; text-decoration: none; box-shadow: var(--shadow);
+    transition: border-color 0.2s, transform 0.2s, color 0.2s;
+    display: inline-block;
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+  /* STATS */
+  .hero-stats {
+    margin-top: 64px; display: flex; flex-wrap: wrap;
+    opacity: 0; animation: fadeUp 0.7s 0.7s forwards;
+  }
+  .stat {
+    display: flex; flex-direction: column; gap: 4px;
+    padding: 22px 34px;
+    background: var(--glass); border: 1px solid var(--glass-border);
+    backdrop-filter: blur(16px); box-shadow: var(--shadow);
+  }
+  .stat:first-child { border-radius: 14px 0 0 14px; }
+  .stat:last-child  { border-radius: 0 14px 14px 0; }
+  .stat + .stat     { border-left: none; }
+
+  .stat-num {
+    font-size: 1.9rem; font-weight: 800; letter-spacing: -0.03em; color: var(--accent);
+  }
+  .stat-label {
+    font-size: 0.72rem; color: var(--muted);
+    font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;
+  }
+
+  /* ABOUT */
+  .about-main { padding: 40px 44px; }
+  .about-main p {
+    font-size: 1.05rem; line-height: 1.82; color: var(--text2); font-weight: 400;
+  }
+  .about-main p strong { color: var(--text); font-weight: 700; }
+
+  /* STACK */
+  .stack-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px;
+  }
+  .stack-group { padding: 26px 30px; }
+  .stack-group-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; font-weight: 500;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 16px;
+  }
+  .stack-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+  .tag {
+    padding: 5px 12px; border-radius: 6px;
+    background: rgba(37,99,235,0.06); border: 1px solid rgba(37,99,235,0.12);
+    font-size: 0.79rem; color: var(--text2); font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+    transition: background 0.2s, border-color 0.2s, color 0.2s; cursor: default;
+  }
+  .tag:hover { background: rgba(37,99,235,0.12); border-color: rgba(37,99,235,0.3); color: var(--accent); }
+
+  /* PROJECTS */
+  .projects-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 22px;
+  }
+  .project-card { padding: 30px; position: relative; overflow: hidden; }
+  .project-stripe {
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 18px 18px 0 0; opacity: 0; transition: opacity 0.3s;
+  }
+  .project-card:hover .project-stripe { opacity: 1; }
+  .project-lang {
+    display: inline-block; padding: 3px 11px; border-radius: 5px;
+    font-size: 0.72rem; font-weight: 700; font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 14px;
+    background: rgba(37,99,235,0.08); border: 1px solid rgba(37,99,235,0.16); color: var(--accent);
+  }
+  .project-card h3 { font-size: 0.97rem; font-weight: 700; color: var(--text); margin-bottom: 10px; line-height: 1.4; }
+  .project-card p  { font-size: 0.84rem; color: var(--muted); line-height: 1.65; margin-bottom: 20px; }
+  .project-link {
+    font-size: 0.8rem; color: var(--accent); text-decoration: none;
+    font-weight: 700; display: inline-flex; align-items: center; gap: 5px;
+    transition: gap 0.2s;
+  }
+  .project-link:hover { gap: 9px; }
+
+  /* TIMELINE */
+  .timeline { position: relative; padding-left: 4px; }
+  .timeline::before {
+    content: ''; position: absolute; left: 19px; top: 8px; bottom: 0; width: 1.5px;
+    background: linear-gradient(to bottom, var(--accent), rgba(37,99,235,0.1));
+  }
+  .timeline-item { padding: 0 0 30px 56px; position: relative; }
+  .timeline-dot {
+    position: absolute; left: 10px; top: 6px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--surface); border: 2.5px solid var(--accent);
+    box-shadow: 0 0 0 4px rgba(37,99,235,0.1);
+  }
+  .timeline-card { padding: 22px 26px; }
+  .timeline-meta {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    flex-wrap: wrap; gap: 8px; margin-bottom: 4px;
+  }
+  .timeline-role { font-size: 0.93rem; font-weight: 700; color: var(--text); }
+  .timeline-date {
+    font-size: 0.7rem; font-family: 'JetBrains Mono', monospace;
+    color: var(--accent); background: rgba(37,99,235,0.07);
+    padding: 3px 9px; border-radius: 5px; border: 1px solid rgba(37,99,235,0.14);
+  }
+  .timeline-company { font-size: 0.83rem; color: var(--muted); font-weight: 500; }
+
+  /* EDUCATION */
+  .edu-card { padding: 22px 26px; }
+  .edu-school { font-size: 0.93rem; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+  .edu-degree { font-size: 0.83rem; color: var(--muted); line-height: 1.5; margin-bottom: 10px; }
+  .edu-date {
+    font-size: 0.7rem; font-family: 'JetBrains Mono', monospace;
+    color: var(--accent2); background: rgba(124,58,237,0.07);
+    display: inline-block; padding: 3px 9px; border-radius: 5px;
+    border: 1px solid rgba(124,58,237,0.14);
+  }
+
+  /* CERTS */
+  .cert-row {
+    display: flex; align-items: center; gap: 16px;
+    padding: 16px 22px; margin-bottom: 10px; border-radius: 12px;
+    background: var(--glass); border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px); box-shadow: var(--shadow);
+    text-decoration: none; color: var(--text); transition: all 0.25s;
+  }
+  .cert-row:hover {
+    background: var(--glass-hover); border-color: rgba(37,99,235,0.25);
+    transform: translateX(5px); box-shadow: var(--shadow-lg);
+  }
+  .cert-badge {
+    width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0;
+    background: rgba(5,150,105,0.09); border: 1px solid rgba(5,150,105,0.2);
+    display: flex; align-items: center; justify-content: center; font-size: 1rem;
+  }
+  .cert-info strong { font-size: 0.87rem; display: block; color: var(--text); font-weight: 700; }
+  .cert-info span   { font-size: 0.75rem; color: var(--muted); }
+  .cert-arrow { margin-left: auto; color: var(--muted2); font-size: 0.85rem; transition: color 0.2s; }
+  .cert-row:hover .cert-arrow { color: var(--accent); }
+
+  /* CONTACT */
+  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  .contact-info { padding: 36px 40px; }
+  .contact-info h3 { font-size: 1.25rem; font-weight: 800; color: var(--text); margin-bottom: 12px; letter-spacing: -0.02em; }
+  .contact-info p  { color: var(--muted); line-height: 1.72; font-size: 0.9rem; margin-bottom: 28px; }
+  .contact-links   { display: flex; flex-direction: column; gap: 10px; }
+  .contact-link {
+    display: flex; align-items: center; gap: 12px;
+    text-decoration: none; color: var(--text2);
+    font-size: 0.87rem; font-weight: 500; transition: color 0.2s;
+  }
+  .contact-link:hover { color: var(--accent); }
+  .contact-link-icon {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: rgba(37,99,235,0.07); border: 1px solid rgba(37,99,235,0.13);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.78rem; font-family: 'JetBrains Mono', monospace;
+    font-weight: 600; color: var(--accent);
+  }
+  .contact-form { padding: 36px 40px; }
+  .form-group { margin-bottom: 18px; }
+  .form-group label {
+    display: block; font-size: 0.74rem; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.09em;
+    margin-bottom: 7px; font-weight: 600;
+  }
+  .form-group input,
+  .form-group textarea {
+    width: 100%; padding: 11px 15px; border-radius: 9px;
+    background: var(--surface); border: 1.5px solid var(--glass-border);
+    color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.9rem; outline: none; resize: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .form-group input:focus,
+  .form-group textarea:focus {
+    border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+  }
+  .form-group textarea { height: 106px; }
+
+  /* FOOTER */
+  footer {
+    position: relative; z-index: 1;
+    border-top: 1px solid var(--glass-border);
+    padding: 28px 52px;
+    display: flex; justify-content: space-between; align-items: center;
+    max-width: 1080px; margin: 0 auto;
+    font-size: 0.78rem; color: var(--muted);
+  }
+  footer a { color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  footer a:hover { color: var(--accent); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.55s ease, transform 0.55s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    section { padding: 80px 24px; }
+    .contact-grid { grid-template-columns: 1fr; }
+    .hero-stats { flex-direction: column; }
+    .stat:first-child { border-radius: 14px 14px 0 0; }
+    .stat:last-child  { border-radius: 0 0 14px 14px; }
+    .stat + .stat { border-left: 1px solid var(--glass-border); border-top: none; }
+    footer { flex-direction: column; gap: 8px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-canvas"></div>
+<div class="grid-lines"></div>
+<div class="progress-bar" id="progress"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo"><span>ja</span>.dev</div>
+  <div class="nav-links">
+    <a href="#about">Sobre mí</a>
+    <a href="#stack">Stack</a>
+    <a href="#projects">Proyectos</a>
+    <a href="#experience">Experiencia</a>
+    <a href="#contact">Contacto</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <p class="hero-label">Full-Stack &amp; Multiplatform Developer</p>
+  <h1 class="hero-name">
+    Jose<br>
+    <span class="accent-word">Aranda.</span>
+  </h1>
+  <p class="hero-tagline">
+    Desarrollo aplicaciones web y multiplataforma con una visión técnica integral — 
+    desde la interfaz hasta la infraestructura.
+  </p>
+  <div class="hero-ctas">
+    <a href="#projects" class="btn-primary">Ver proyectos</a>
+    <a href="#contact" class="btn-ghost">Contactar</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat">
+      <span class="stat-num">120+</span>
+      <span class="stat-label">Repositorios</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">3+</span>
+      <span class="stat-label">Años activo</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">30+</span>
+      <span class="stat-label">Tecnologías</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">3+</span>
+      <span class="stat-label">Certs. en curso</span>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-header reveal">
+    <span class="section-tag">// 01 — Sobre mí</span>
+    <h2 class="section-title">Quién soy</h2>
+  </div>
+  <div class="glass-card about-main reveal">
+    <p>
+      Soy <strong>Jose Aranda Paricio</strong>, desarrollador Full-Stack &amp; Multiplataforma con
+      formación en el IES Álvaro Falomir (Castellón). Mi trayectoria combina tres ciclos —
+      <strong>SMR/SMX, DAW y DAM</strong> — lo que me da una perspectiva técnica 360°: desde sistemas
+      y redes hasta el frontend y el backend de aplicaciones modernas.<br><br>
+      Me apasiona construir soluciones eficientes que funcionen en cualquier dispositivo.
+      Actualmente trabajo como desarrollador en <strong>Clicacs</strong> y dedico tiempo libre a explorar
+      automatización con <strong>n8n</strong>, arquitecturas de datos y desarrollo multiplataforma con Kotlin.
+    </p>
+  </div>
+</section>
+
+<!-- STACK -->
+<section id="stack">
+  <div class="section-header reveal">
+    <span class="section-tag">// 02 — Stack tecnológico</span>
+    <h2 class="section-title">Tecnologías</h2>
+  </div>
+  <div class="stack-grid">
+    <div class="glass-card stack-group reveal">
+      <div class="stack-group-title">Frontend</div>
+      <div class="stack-tags">
+        <span class="tag">HTML5</span><span class="tag">CSS</span>
+        <span class="tag">JavaScript</span><span class="tag">Angular</span>
+        <span class="tag">WordPress</span><span class="tag">PrestaShop</span>
+      </div>
+    </div>
+    <div class="glass-card stack-group reveal">
+      <div class="stack-group-title">Backend</div>
+      <div class="stack-tags">
+        <span class="tag">Java</span><span class="tag">Kotlin</span>
+        <span class="tag">PHP</span><span class="tag">Python</span>
+        <span class="tag">Kotlin Multiplatform</span><span class="tag">JWT</span>
+      </div>
+    </div>
+    <div class="glass-card stack-group reveal">
+      <div class="stack-group-title">Bases de datos</div>
+      <div class="stack-tags">
+        <span class="tag">MySQL</span><span class="tag">PostgreSQL</span>
+        <span class="tag">SQLite</span><span class="tag">DynamoDB</span><span class="tag">NoSQL</span>
+      </div>
+    </div>
+    <div class="glass-card stack-group reveal">
+      <div class="stack-group-title">DevOps & Cloud</div>
+      <div class="stack-tags">
+        <span class="tag">Docker</span><span class="tag">AWS</span>
+        <span class="tag">Git</span><span class="tag">GitHub</span>
+      </div>
+    </div>
+    <div class="glass-card stack-group reveal">
+      <div class="stack-group-title">Automatización</div>
+      <div class="stack-tags">
+        <span class="tag">n8n</span><span class="tag">Workflows</span>
+      </div>
+    </div>
+    <div class="glass-card stack-group reveal">
+      <div class="stack-group-title">Sistemas & Redes</div>
+      <div class="stack-tags">
+        <span class="tag">Redes</span><span class="tag">SSOO</span><span class="tag">Hardware</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-header reveal">
+    <span class="section-tag">// 03 — Proyectos</span>
+    <h2 class="section-title">Lo que he construido</h2>
+  </div>
+  <div class="projects-grid">
+    <div class="glass-card project-card reveal">
+      <div class="project-stripe"></div>
+      <span class="project-lang">Kotlin</span>
+      <h3>App Gestión Reservas NTTData</h3>
+      <p>Aplicación de gestión de reservas para NTTData. Proyecto intermodular en equipo (2DAM) con arquitectura limpia y UI nativa Android.</p>
+      <a href="https://github.com/ByMisterJ/App_Gestion_Reservas_NTTData" target="_blank" class="project-link">Ver repositorio →</a>
+    </div>
+    <div class="glass-card project-card reveal">
+      <div class="project-stripe"></div>
+      <span class="project-lang">Java</span>
+      <h3>Java Hybrid Database Service</h3>
+      <p>Sistema de historial de streaming con persistencia políglota. Arquitectura híbrida PostgreSQL (RDS) + Jackson para ingesta JSON a escala.</p>
+      <a href="https://github.com/ByMisterJ/Java-Hybrid-Database-Service" target="_blank" class="project-link">Ver repositorio →</a>
+    </div>
+    <div class="glass-card project-card reveal">
+      <div class="project-stripe"></div>
+      <span class="project-lang">Kotlin</span>
+      <h3>Actividades Corrutinas Kotlin</h3>
+      <p>Ejercicios prácticos sobre programación asíncrona: suspending functions, flows, scopes y patrones de concurrencia en Kotlin.</p>
+      <a href="https://github.com/ByMisterJ/Actividades-corrutinas-Kotlin" target="_blank" class="project-link">Ver repositorio →</a>
+    </div>
+    <div class="glass-card project-card reveal">
+      <div class="project-stripe"></div>
+      <span class="project-lang">Kotlin</span>
+      <h3>App Permiso Contactos</h3>
+      <p>App Android demostrativa del sistema de permisos en tiempo de ejecución para acceso a contactos del dispositivo.</p>
+      <a href="https://github.com/ByMisterJ/App_Permiso_Contactos" target="_blank" class="project-link">Ver repositorio →</a>
+    </div>
+    <div class="glass-card project-card reveal">
+      <div class="project-stripe"></div>
+      <span class="project-lang">Kotlin</span>
+      <h3>Mini Proyecto Persistencia Datos</h3>
+      <p>Proyecto colaborativo con múltiples estrategias de almacenamiento en aplicaciones Kotlin multiplataforma.</p>
+      <a href="https://github.com/riggssssss/MiniProyectoPersistenciaDatos" target="_blank" class="project-link">Ver repositorio →</a>
+    </div>
+    <div class="glass-card project-card reveal" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:196px;background:linear-gradient(135deg,rgba(37,99,235,0.04),rgba(124,58,237,0.04));">
+      <span style="font-size:1.8rem;margin-bottom:14px;">📂</span>
+      <h3 style="color:var(--text2);margin-bottom:8px;">+60 repositorios</h3>
+      <p style="margin-bottom:20px;font-size:0.83rem;">Explora todos mis proyectos en GitHub.</p>
+      <a href="https://github.com/ByMisterJ" target="_blank" class="btn-primary" style="font-size:0.82rem;padding:10px 22px;">Ver GitHub</a>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE & EDUCATION -->
+<section id="experience">
+  <div class="section-header reveal">
+    <span class="section-tag">// 04 — Experiencia &amp; Educación</span>
+    <h2 class="section-title">Trayectoria</h2>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:start;">
+
+    <div>
+      <p style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;text-transform:uppercase;letter-spacing:0.15em;color:var(--accent);margin-bottom:28px;">Experiencia</p>
+      <div class="timeline">
+        <div class="timeline-item reveal">
+          <div class="timeline-dot"></div>
+          <div class="glass-card timeline-card">
+            <div class="timeline-meta">
+              <span class="timeline-role">Desarrollador de aplicaciones</span>
+              <span class="timeline-date">Feb 2026 → Presente</span>
+            </div>
+            <div class="timeline-company">Clicacs · Castellón</div>
+          </div>
+        </div>
+        <div class="timeline-item reveal">
+          <div class="timeline-dot"></div>
+          <div class="glass-card timeline-card">
+            <div class="timeline-meta">
+              <span class="timeline-role">Desarrollador web</span>
+              <span class="timeline-date">Mar – Jun 2024</span>
+            </div>
+            <div class="timeline-company">Angal Informática S.L. · Castellón</div>
+          </div>
+        </div>
+        <div class="timeline-item reveal">
+          <div class="timeline-dot"></div>
+          <div class="glass-card timeline-card">
+            <div class="timeline-meta">
+              <span class="timeline-role">Técnico informático</span>
+              <span class="timeline-date">Mar – Jun 2022</span>
+            </div>
+            <div class="timeline-company">Inforcopy Planelles · Borriana</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <p style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;text-transform:uppercase;letter-spacing:0.15em;color:var(--accent2);margin-bottom:28px;">Educación</p>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:36px;">
+        <div class="glass-card edu-card reveal">
+          <div class="edu-school">IES Álvaro Falomir</div>
+          <div class="edu-degree">CFGS — Desarrollo de Aplicaciones Multiplataforma (DAM)</div>
+          <div class="edu-date">Sep 2025 → Jun 2026</div>
+        </div>
+        <div class="glass-card edu-card reveal">
+          <div class="edu-school">IES Álvaro Falomir</div>
+          <div class="edu-degree">CFGS — Desarrollo de Aplicaciones Web + SMR/SMX</div>
+          <div class="edu-date">Sep 2021 → Jun 2023</div>
+        </div>
+        <div class="glass-card edu-card reveal">
+          <div class="edu-school">freeCodeCamp</div>
+          <div class="edu-degree">Relational Databases — Fundamentals</div>
+          <div class="edu-date">Mar 2026 → En curso</div>
+        </div>
+      </div>
+
+      <p style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;text-transform:uppercase;letter-spacing:0.15em;color:var(--accent3);margin-bottom:16px;">Certificaciones</p>
+      <a href="https://openwebinars.net/cert/ylGU" target="_blank" class="cert-row reveal">
+        <div class="cert-badge">🏅</div>
+        <div class="cert-info">
+          <strong>PHP: Fundamentos</strong>
+          <span>OpenWebinars · Abr 2024</span>
+        </div>
+        <span class="cert-arrow">↗</span>
+      </a>
+      <a href="https://openwebinars.net/cert/bfSZ" target="_blank" class="cert-row reveal">
+        <div class="cert-badge">🏅</div>
+        <div class="cert-info">
+          <strong>PHP</strong>
+          <span>OpenWebinars · Abr 2024</span>
+        </div>
+        <span class="cert-arrow">↗</span>
+      </a>
+      <div class="cert-row reveal" style="cursor:default; border-style: dashed; opacity: 0.8;">
+        <div class="cert-badge" style="background:rgba(245,158,11,0.1); border-color:rgba(245,158,11,0.25);">⏳</div>
+        <div class="cert-info">
+          <strong>AWS Cloud Practitioner</strong>
+          <span>Amazon Web Services · En progreso</span>
+        </div>
+        <span class="cert-arrow" style="font-size:0.7rem; color:var(--muted2);">pronto</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-header reveal">
+    <span class="section-tag">// 05 — Contacto</span>
+    <h2 class="section-title">Hablemos</h2>
+  </div>
+  <div class="contact-grid">
+    <div class="glass-card contact-info reveal">
+      <h3>¿Tienes un proyecto en mente?</h3>
+      <p>Estoy abierto a nuevas oportunidades, colaboraciones y proyectos interesantes. No dudes en escribirme.</p>
+      <div class="contact-links">
+        <a href="https://github.com/ByMisterJ" target="_blank" class="contact-link">
+          <div class="contact-link-icon">GH</div>
+          github.com/ByMisterJ
+        </a>
+        <a href="https://www.linkedin.com/in/jose-aranda-paricio-ab70412a2/" target="_blank" class="contact-link">
+          <div class="contact-link-icon">in</div>
+          jose-aranda-paricio
+        </a>
+        <a href="#" class="contact-link">
+          <div class="contact-link-icon">📍</div>
+          Borriana, Castellón — España
+        </a>
+      </div>
+    </div>
+    <div class="glass-card contact-form reveal">
+      <div class="form-group">
+        <label>Nombre</label>
+        <input type="text" placeholder="Tu nombre">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" placeholder="tu@email.com">
+      </div>
+      <div class="form-group">
+        <label>Mensaje</label>
+        <textarea placeholder="Cuéntame sobre tu proyecto..."></textarea>
+      </div>
+      <button class="btn-primary" style="width:100%;font-size:0.9rem;">Enviar mensaje</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 Jose Aranda Paricio</span>
+  <span style="color:var(--muted2)">Castellón, España</span>
+  <a href="https://github.com/ByMisterJ" target="_blank">GitHub ↗</a>
+</footer>
+
+<script>
+  window.addEventListener('scroll', () => {
+    const p = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+    document.getElementById('progress').style.width = p + '%';
+  });
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 55);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
